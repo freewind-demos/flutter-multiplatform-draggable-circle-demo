@@ -1,0 +1,19 @@
+name: flutter_multiplatform_draggable_circle_demo
+description: A draggable circle demonstrating Flutter multiplatform animation
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true
