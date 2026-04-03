@@ -1,144 +1,43 @@
-# Flutter Multiplatform Draggable Circle Demo
+# Flutter 跨平台可拖圆点
 
 ## 简介
 
-可拖拽的圆，演示 Flutter 交互和动画。
+在灰色方形容器内用 **`Stack` + `Positioned`** 摆一个圆形，手势用 **`GestureDetector.onPanUpdate`** 累积偏移，拖动时略微放大。与计数器 Demo 一样，工程为标准多平台 Flutter 项目，用来体验「纯 Flutter 绘制 + 手势」在各端是否一致。
 
-## 支持平台
+## 快速开始
 
-- iOS
-- Android
-- macOS
-- Windows
-- Linux
-- Web
+### 环境要求
 
-## 运行
+Flutter SDK。目标设备可为手机模拟器、桌面或浏览器，依 `flutter doctor` 与本地安装情况而定。
+
+### 运行
 
 ```bash
-cd flutter-multiplatform-draggable-circle-demo
-
-# macOS
-flutter run -d macos
-
-# iOS Simulator
-flutter run -d iphone
-
-# Android
-flutter run -d android
-
-# Web
-flutter run -d chrome
+flutter pub get
+flutter run
 ```
 
-## 构建发布版
+需要指定设备时使用 `flutter run -d <deviceId>`。
 
-```bash
-# 构建 macOS
-flutter build macos
+## 概念讲解
 
-# 构建 iOS
-flutter build ios
+### 第一部分：`Stack` 与 `_position`
 
-# 构建 Android ( APK )
-flutter build apk
+圆心由 `Offset _position` 控制，`Positioned(left: ... top: ... child: Circle)` 跟随数据移动。拖动结束可把 `_isDragging` 置回，做视觉回弹。
 
-# 构建 Android ( App Bundle )
-flutter build appbundle
+### 第二部分：`onPanUpdate` 的 `details.delta`
 
-# 构建 Windows
-flutter build windows
+每次回调加上增量，比直接跟 `globalPosition` 减初始点更平滑；边界限制可在更新后 clamp 到容器内。
 
-# 构建 Linux
-flutter build linux
+## 完整示例
 
-# 构建 Web
-flutter build web
+拖动与绘制逻辑集中在 `lib/main.dart` 的 `_DraggableCirclePageState`。
 
-# 构建所有平台
-flutter build macos && flutter build ios && flutter build apk && flutter build appbundle && flutter build windows && flutter build linux && flutter build web
-```
+## 注意事项
 
-## 代码讲解
-
-### 手势检测
-
-```dart
-GestureDetector(
-  onPanStart: (_) { },
-  onPanUpdate: (details) {
-    setState(() {
-      _position = Offset(
-        _position.dx + details.delta.dx,
-        _position.dy + details.delta.dy,
-      );
-    });
-  },
-  onPanEnd: (_) { },
-  child: AnimatedContainer(...),
-)
-```
-
-- `GestureDetector` 检测拖拽手势
-- `onPanUpdate` 提供 `delta` 移动增量
-- `setState` 更新位置触发重建
-
-### 动画效果
-
-```dart
-AnimatedContainer(
-  duration: const Duration(milliseconds: 100),
-  decoration: BoxDecoration(
-    color: _isDragging ? Colors.deepOrange.shade400 : Colors.deepOrange.shade300,
-    boxShadow: [
-      BoxShadow(
-        color: Colors.deepOrange.withOpacity(_isDragging ? 0.5 : 0.3),
-        blurRadius: _isDragging ? 20 : 10,
-      ),
-    ],
-  ),
-)
-```
-
-- 拖拽时颜色变深、阴影变大
-- 100ms 过渡动画
-
-### Stack 布局
-
-```dart
-Stack(
-  children: [
-    Positioned(
-      left: _position.dx,
-      top: _position.dy,
-      child: circle,
-    ),
-  ],
-)
-```
-
-- `Stack` 允许子组件绝对定位
-- 动态修改 `left`/`top` 实现移动
+- Web 与触屏在指针事件上有细节差异，尺寸与 `ScrollView` 嵌套时需自行处理手势竞争。
+- 若圆可拖出容器，请在更新坐标时加边界判断。
 
 ## 完整讲解（中文）
 
-### Flutter 交互原理
-
-Flutter 使用 `GestureDetector` 捕获各种手势：
-- `onTap` - 点击
-- `onPanUpdate` - 拖拽
-- `onScaleUpdate` - 缩放/旋转
-
-### 坐标系统
-
-Flutter 使用 `Offset(x, y)` 表示坐标，`Positioned` 组件通过 `left`/`top` 设置位置。
-
-### 状态驱动 UI
-
-```dart
-setState(() {
-  _position = newPosition;
-});
-```
-
-调用 `setState` 后 Flutter 会重建 `build` 方法中的 UI，确保位置更新反映到屏幕上。
+拖动手势 Demo 教的是 **「手势增量如何变成状态，再如何变成布局」**。它没有用到 `Draggable` 控件，而是更底层的 `GestureDetector`，适合你后面做画布、小游戏、自定义滑块。多平台部分与计数器相同：同一套代码，换壳运行，重点观察「坐标和指针」有没有意外偏差。
